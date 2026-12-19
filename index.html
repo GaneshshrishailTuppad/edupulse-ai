@@ -1,0 +1,2539 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Plan assignments, revise class notes, practise quizzes and track study time with EduPulse AI. Your workspace stays in this browser."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>EduPulse AI · Study planner</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23604be8'/%3E%3Cpath d='M5 20h8l5-11 5 22 4-11h8' stroke='white' fill='none' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: light;
+        --bg: #f6f7fb;
+        --panel: #fff;
+        --ink: #1c2038;
+        --dim: #646b82;
+        --line: #e6e8f0;
+        --soft: #f6f7fc;
+        --violet: #5942d9;
+        --purple: #efedff;
+        --green: #007958;
+        --mint: #e1f8f0;
+        --orange: #ae5219;
+        --peach: #fff0df;
+        --red: #bd334d;
+        --rose: #ffedf1;
+        --blue: #275cc9;
+        --sky: #e7f0ff;
+        --nav: 231px;
+        --shadow: 0 2px 4px #15215804;
+      }
+      :root.dark {
+        color-scheme: dark;
+        --bg: #121421;
+        --panel: #1c2032;
+        --ink: #f2f2ff;
+        --dim: #afb5cb;
+        --line: #30364c;
+        --soft: #252a40;
+        --violet: #b6a9ff;
+        --purple: #343053;
+        --green: #6ae3bb;
+        --mint: #163e3a;
+        --orange: #ffb37d;
+        --peach: #473329;
+        --red: #ff94a9;
+        --rose: #472b3a;
+        --blue: #95baff;
+        --sky: #233856;
+        --shadow: none;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.5 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      body:has(dialog[open]) {
+        overflow: hidden;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3,
+      strong,
+      b {
+        letter-spacing: -0.025em;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.25;
+      }
+      h2 {
+        font-size: 19px;
+        line-height: 1.35;
+      }
+      h3 {
+        font-size: 16px;
+      }
+      button,
+      input,
+      textarea,
+      select {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      button {
+        background: none;
+        border: 0;
+        cursor: pointer;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 10px;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      button:not(:disabled):hover {
+        background: var(--soft);
+        color: var(--violet);
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible {
+        outline: 3px solid #9282ff;
+        outline-offset: 2px;
+      }
+      svg {
+        flex-shrink: 0;
+        display: block;
+      }
+      small,
+      .dim {
+        color: var(--dim);
+        font-size: 13px;
+        letter-spacing: 0;
+      }
+      small {
+        display: block;
+        font-size: 12px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .wrap {
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      .row,
+      .between,
+      .actions,
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .between {
+        justify-content: space-between;
+      }
+      .actions {
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .grow {
+        min-width: 0;
+        flex: 1;
+      }
+      .stack {
+        display: grid;
+        gap: 16px;
+        min-width: 0;
+        align-content: start;
+      }
+      .stack > * {
+        min-width: 0;
+      }
+      .two,
+      .three,
+      .metrics,
+      .mainGrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .btn,
+      .primary,
+      .danger {
+        min-height: 40px;
+        padding: 10px 16px;
+        font-size: 13px;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .primary,
+      .danger {
+        border-color: transparent;
+        background: #6148e4;
+        color: white;
+        box-shadow: 0 2px 3px #33218f16;
+      }
+      .primary:not(:disabled):hover {
+        background: #5034d4;
+        color: white;
+      }
+      .danger {
+        background: #b82443;
+      }
+      .danger:not(:disabled):hover {
+        background: #9a1430;
+        color: white;
+      }
+      .link {
+        color: var(--violet);
+        font-size: 13px;
+        gap: 5px;
+        padding: 7px 3px;
+      }
+      .icon {
+        padding: 8px;
+        color: var(--dim);
+        flex-shrink: 0;
+      }
+      .icon.del:hover {
+        color: var(--red);
+        background: var(--rose);
+      }
+      .brand {
+        gap: 10px;
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.85px;
+      }
+      .brand em {
+        color: var(--violet);
+        font-style: normal;
+      }
+      .mark {
+        display: grid;
+        place-items: center;
+        background: linear-gradient(140deg, #8367ff, #5338d3);
+        color: white;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        box-shadow: 0 4px 9px #4c34cd21;
+      }
+      aside {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: var(--nav);
+        padding: 26px 16px 18px;
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+        z-index: 5;
+      }
+      aside .brand {
+        padding: 0 12px;
+      }
+      nav {
+        display: grid;
+        gap: 5px;
+      }
+      nav button,
+      aside > .navbtn {
+        justify-content: flex-start;
+        padding: 13px 15px;
+        gap: 13px;
+        color: var(--dim);
+        font-weight: 550;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      nav button[aria-current],
+      nav button[aria-current]:hover {
+        background: var(--purple);
+        color: var(--violet);
+        font-weight: 650;
+      }
+      .navTitle,
+      .eyebrow {
+        font-size: 10.5px;
+        letter-spacing: 1.35px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+      .navTitle {
+        padding: 29px 15px 7px;
+      }
+      aside .bottom {
+        margin-top: auto;
+        padding-top: 35px;
+      }
+      .sandbox {
+        background: var(--soft);
+        padding: 16px;
+        border-radius: 14px;
+        margin: 0 3px 14px;
+      }
+      .sandbox p {
+        font-size: 12.5px;
+        color: var(--dim);
+        margin: 7px 0 5px;
+      }
+      .profile {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 13px 9px;
+        gap: 11px;
+      }
+      .profile span.grow,
+      .clip {
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        display: block;
+      }
+      .avatar {
+        width: 35px;
+        height: 35px;
+        flex: none;
+        border-radius: 50%;
+        font-weight: 700;
+        background: var(--purple);
+        color: var(--violet);
+        display: grid;
+        place-items: center;
+      }
+      main {
+        margin-left: var(--nav);
+      }
+      #content {
+        max-width: 1390px;
+        padding: 26px clamp(24px, 3.3vw, 60px) 45px;
+        margin: auto;
+      }
+      header {
+        margin-bottom: 24px;
+      }
+      header .date {
+        display: flex;
+        gap: 7px;
+        align-items: center;
+        margin-top: 5px;
+      }
+      .switch {
+        display: inline-flex;
+        gap: 3px;
+        background: var(--panel);
+        padding: 4px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .switch button {
+        padding: 9px 14px;
+        color: var(--dim);
+        font-size: 13px;
+        border-radius: 8px;
+      }
+      .switch button[aria-pressed="true"] {
+        background: var(--purple);
+        color: var(--violet);
+      }
+      #mobile,
+      #shade {
+        display: none;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        border-radius: 21px;
+        padding: 30px 34px;
+        color: #252047;
+        background: linear-gradient(112deg, #e8e4ff 10%, #ded9ff 60%, #cec7ff);
+        min-height: 195px;
+        display: flex;
+        align-items: center;
+        isolation: isolate;
+      }
+      .hero h2 {
+        font-size: clamp(26px, 2.3vw, 36px);
+        line-height: 1.2;
+        letter-spacing: -0.045em;
+      }
+      .hero p {
+        margin: 8px 0 22px;
+        color: #544d78;
+        font-size: 15px;
+      }
+      .hero .primary {
+        padding: 12px 20px;
+        border-radius: 11px;
+        font-size: 14px;
+        gap: 10px;
+      }
+      .hero .wrap {
+        max-width: 62%;
+      }
+      .art {
+        position: absolute;
+        right: 2%;
+        height: 105%;
+        max-width: 43%;
+        bottom: -2%;
+        z-index: -1;
+      }
+      .dark .hero {
+        background: linear-gradient(120deg, #393063, #53498c);
+        color: white;
+      }
+      .dark .hero p {
+        color: #e4e0ff;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        box-shadow: var(--shadow);
+        border-radius: 17px;
+        padding: 22px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .metrics {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .metrics > * {
+        height: 100%;
+        text-align: left;
+        display: block;
+        transition: border-color 0.2s;
+        padding: 19px;
+      }
+      .metrics button:hover {
+        color: var(--ink);
+        border-color: var(--violet);
+        background: var(--panel);
+      }
+      .tile {
+        display: inline-grid;
+        place-items: center;
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: var(--purple);
+        color: var(--violet);
+      }
+      .blue {
+        color: var(--blue);
+        background: var(--sky);
+      }
+      .mint {
+        color: var(--green);
+        background: var(--mint);
+      }
+      .orange {
+        color: var(--orange);
+        background: var(--peach);
+      }
+      .rose {
+        color: var(--red);
+        background: var(--rose);
+      }
+      .metricName {
+        font-weight: 550;
+        font-size: 13px;
+        color: var(--dim);
+      }
+      .val {
+        font-size: 28px;
+        letter-spacing: -1.1px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .val span {
+        color: var(--dim);
+        font-size: 16px;
+        letter-spacing: -0.4px;
+        font-weight: 500;
+      }
+      .metricData {
+        margin-top: 15px;
+        gap: 5px;
+      }
+      .metrics small {
+        font-weight: 400;
+        margin-top: 5px;
+      }
+      .ring {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: conic-gradient(currentColor var(--pct), var(--line) 0);
+        flex: none;
+      }
+      .ring:after {
+        content: "";
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--panel);
+      }
+      .mainGrid {
+        grid-template-columns: minmax(0, 1.48fr) minmax(330px, 1fr);
+        gap: 20px;
+      }
+      .home {
+        gap: 21px;
+      }
+      .head {
+        margin-bottom: 15px;
+        min-height: 33px;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+        padding: 17px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .item:last-child {
+        border-bottom: 0;
+        padding-bottom: 4px;
+      }
+      .item .tile {
+        width: 40px;
+        height: 40px;
+      }
+      .item small {
+        margin-top: 4px;
+      }
+      .item .textBtn {
+        justify-content: flex-start;
+        text-align: left;
+        display: block;
+        overflow-wrap: anywhere;
+        width: 100%;
+        font-size: 14px;
+        letter-spacing: -0.15px;
+      }
+      .textBtn:hover,
+      .link:hover {
+        background: none !important;
+        text-decoration: underline;
+      }
+      .taskDone .textBtn {
+        text-decoration: line-through;
+        color: var(--dim);
+      }
+      .check {
+        width: 21px;
+        height: 21px;
+        flex-shrink: 0;
+        border-radius: 7px;
+        border: 1.5px solid #bfc4d4;
+      }
+      .check[aria-pressed="true"] {
+        background: var(--violet);
+        color: var(--panel);
+        border-color: transparent;
+      }
+      .tag {
+        font-size: 12px;
+        border-radius: 8px;
+        padding: 5px 9px;
+        font-weight: 550;
+        white-space: nowrap;
+        display: inline-block;
+      }
+      .neutral {
+        background: var(--soft);
+        color: var(--dim);
+      }
+      .week {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 4px;
+        margin: 10px 0 7px;
+      }
+      .week button {
+        flex-direction: column;
+        gap: 3px;
+        font-size: 15px;
+        border-radius: 11px;
+        padding: 8px 0;
+      }
+      .week small {
+        font-size: 11px;
+        font-weight: 500;
+      }
+      .week button[aria-pressed="true"] {
+        background: #6148e4;
+        color: white;
+      }
+      .week button[aria-pressed="true"] small {
+        color: #f1eeff;
+      }
+      .week button[aria-current="date"]:not([aria-pressed="true"]) {
+        color: var(--violet);
+        background: var(--purple);
+      }
+      .slot {
+        display: grid;
+        grid-template-columns: 71px 1fr auto;
+        align-items: center;
+        margin-top: 16px;
+        gap: 9px;
+      }
+      .slot time {
+        font-size: 12px;
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+      }
+      .slot > button {
+        border-left: 3px solid currentColor;
+        padding: 3px 0 3px 13px;
+        text-align: left;
+        justify-content: flex-start;
+        display: block;
+        border-radius: 0;
+      }
+      .slot b {
+        display: block;
+        color: var(--ink);
+        overflow-wrap: anywhere;
+      }
+      .slot small {
+        font-weight: 400;
+        margin-top: 4px;
+      }
+      .empty {
+        padding: 29px 10px;
+        text-align: center;
+        color: var(--dim);
+      }
+      .empty svg {
+        margin: 0 auto 14px;
+        color: var(--violet);
+      }
+      .empty p {
+        margin: 5px 0 14px;
+      }
+      label {
+        font-size: 13px;
+        font-weight: 600;
+        display: block;
+        min-width: 0;
+      }
+      input,
+      textarea,
+      select {
+        display: block;
+        padding: 10px 12px;
+        width: 100%;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        font-weight: 400;
+        font-size: 14px;
+        min-height: 42px;
+      }
+      label > input,
+      label > textarea,
+      label > select {
+        margin-top: 6px;
+      }
+      textarea {
+        resize: vertical;
+      }
+      select {
+        max-width: 100%;
+      }
+      input[type="checkbox"] {
+        display: inline-block;
+        width: auto;
+        min-height: 0;
+        accent-color: var(--violet);
+      }
+      dialog {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        color: var(--ink);
+        padding: 24px;
+        border-radius: 21px;
+        width: min(520px, 94vw);
+        max-height: 90dvh;
+        overflow: auto;
+        box-shadow: 0 20px 100px #10133130;
+      }
+      dialog::backdrop,
+      #shade {
+        background: #0e102766;
+        backdrop-filter: blur(3px);
+      }
+      dialog .head {
+        margin-bottom: 18px;
+      }
+      .foot {
+        display: flex;
+        gap: 9px;
+        align-items: center;
+        justify-content: flex-end;
+        margin-top: 4px;
+        flex-wrap: wrap;
+      }
+      .err {
+        color: var(--red);
+        font-size: 13px;
+      }
+      .err:empty {
+        display: none;
+      }
+      #notice {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 20px;
+        background: var(--ink);
+        color: var(--panel);
+        border-radius: 12px;
+        z-index: 10;
+        box-shadow: 0 4px 12px #17184219;
+        max-width: 94vw;
+        width: max-content;
+      }
+      #notice:empty {
+        display: none;
+      }
+      #warning {
+        padding: 12px;
+        background: var(--peach);
+        color: var(--orange);
+        text-align: center;
+      }
+      hr {
+        width: 100%;
+        border: 0;
+        border-top: 1px solid var(--line);
+        margin: 0;
+      }
+      .pad,
+      .notice {
+        padding: 16px;
+        border-radius: 13px;
+        background: var(--soft);
+        overflow-wrap: anywhere;
+      }
+      .notice {
+        background: var(--purple);
+        color: var(--violet);
+      }
+      .notePreview {
+        white-space: pre-wrap;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+      }
+      .excerpt {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        overflow: hidden;
+        color: var(--dim);
+        white-space: pre-line;
+      }
+      .deck {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+      .flip {
+        width: 100%;
+        min-height: 255px;
+        background: var(--purple);
+        color: var(--ink);
+        font-size: 21px;
+        flex-direction: column;
+        gap: 21px;
+        padding: 30px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .option {
+        width: 100%;
+        padding: 13px;
+        border: 1px solid var(--line);
+        justify-content: start;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      .option[aria-pressed="true"] {
+        border-color: var(--violet);
+        color: var(--violet);
+        background: var(--purple);
+      }
+      .option:disabled {
+        opacity: 1;
+      }
+      progress {
+        display: block;
+        width: 100%;
+        height: 9px;
+        accent-color: var(--violet);
+      }
+      .prose {
+        line-height: 1.7;
+      }
+      .center {
+        text-align: center;
+      }
+      .narrow {
+        max-width: 380px;
+      }
+      @media (max-width: 1190px) {
+        :root {
+          --nav: 208px;
+        }
+        aside {
+          padding-inline: 10px;
+        }
+        #content {
+          padding-inline: 24px;
+        }
+        .metrics {
+          gap: 10px;
+        }
+        .metrics > * {
+          padding: 14px;
+        }
+        .metrics .row {
+          gap: 7px;
+        }
+        .ring {
+          width: 34px;
+          height: 34px;
+        }
+        .ring:after {
+          width: 26px;
+          height: 26px;
+        }
+        .val {
+          font-size: 25px;
+        }
+        .panel:not(.metrics > *) {
+          padding: 17px;
+        }
+        .mainGrid {
+          gap: 14px;
+          grid-template-columns: 1.3fr minmax(292px, 1fr);
+        }
+      }
+      @media (max-width: 1010px) {
+        aside {
+          transform: translateX(-101%);
+          width: 245px;
+          visibility: hidden;
+          padding: 23px 17px;
+        }
+        body.open aside {
+          transform: none;
+          visibility: visible;
+        }
+        body.open #shade {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 4;
+          width: 100%;
+          border-radius: 0;
+        }
+        #mobile {
+          display: flex;
+          padding: 12px 20px;
+          background: var(--panel);
+          border-bottom: 1px solid var(--line);
+        }
+        main {
+          margin: 0;
+        }
+        #content {
+          padding: 20px;
+        }
+      }
+      @media (max-width: 780px) {
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .mainGrid,
+        .three {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .hero {
+          padding: 26px 20px;
+          min-height: 175px;
+        }
+        .hero p {
+          font-size: 14px;
+        }
+        .art {
+          right: 0;
+        }
+        .home {
+          gap: 14px;
+        }
+        .two {
+          gap: 12px;
+        }
+      }
+      @media (max-width: 570px) {
+        header {
+          margin-bottom: 18px;
+          gap: 7px !important;
+        }
+        h1 {
+          font-size: 21px;
+        }
+        h2 {
+          font-size: 17px;
+        }
+        #content {
+          padding: 18px 13px 40px;
+        }
+        #mobile {
+          padding: 10px 13px;
+        }
+        header .date {
+          font-size: 12px;
+        }
+        header .date svg,
+        .switch svg,
+        header .icon {
+          display: none;
+        }
+        .switch button {
+          font-size: 12px;
+          padding: 8px;
+        }
+        .hero {
+          padding: 21px 17px;
+          min-height: 165px;
+          border-radius: 16px;
+        }
+        .hero .wrap {
+          max-width: 65%;
+        }
+        .hero h2 {
+          font-size: 23px;
+        }
+        .hero p {
+          font-size: 13px;
+          margin: 7px 0 14px;
+        }
+        .hero .primary {
+          padding: 9px 14px;
+          font-size: 13px;
+        }
+        .art {
+          max-width: 48%;
+          height: auto;
+          bottom: 6%;
+          right: -4%;
+        }
+        .metrics > * {
+          padding: 13px;
+        }
+        .metrics .tile {
+          width: 29px;
+          height: 29px;
+          border-radius: 9px;
+        }
+        .metrics .tile svg {
+          width: 17px;
+        }
+        .metricName {
+          font-size: 12px;
+        }
+        .metricData {
+          margin-top: 10px;
+        }
+        .metrics small {
+          font-size: 11px;
+        }
+        .val {
+          font-size: 23px;
+        }
+        .val span {
+          font-size: 14px;
+        }
+        .ring {
+          width: 30px;
+          height: 30px;
+        }
+        .ring:after {
+          width: 23px;
+          height: 23px;
+        }
+        .item {
+          gap: 9px;
+          padding: 15px 0;
+        }
+        .item .tile {
+          width: 33px;
+          height: 33px;
+        }
+        .item .tile svg {
+          width: 18px;
+        }
+        .item .tag {
+          font-size: 11px;
+          padding: 5px;
+        }
+        .item .textBtn {
+          font-size: 13px;
+        }
+        .two:not(.fields) {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .head {
+          flex-wrap: wrap;
+          margin-bottom: 8px;
+        }
+        input,
+        textarea,
+        select {
+          font-size: 16px;
+        }
+        dialog {
+          padding: 17px;
+        }
+        .panel:not(.metrics > *) {
+          padding: 15px;
+        }
+        .foot {
+          gap: 6px;
+        }
+        .btn,
+        .primary,
+        .danger {
+          padding: 9px 11px;
+        }
+      }
+      @media (max-width: 389px) {
+        .hero .wrap {
+          max-width: 63%;
+        }
+        .item.task .tile {
+          display: none;
+        }
+        .fields {
+          grid-template-columns: 1fr;
+        }
+        .switch button {
+          padding: 7px 6px;
+        }
+        .metricName {
+          font-size: 11px;
+        }
+        #content {
+          padding-inline: 10px;
+        }
+      }
+      @media print {
+        aside,
+        #mobile,
+        header,
+        #notice,
+        button,
+        body:has(dialog[open]) main {
+          display: none !important;
+        }
+        body,
+        dialog {
+          background: white !important;
+          color: black !important;
+          display: block;
+          position: static !important;
+          max-height: none !important;
+          overflow: visible !important;
+          width: 100% !important;
+          border: 0;
+          box-shadow: none;
+        }
+        dialog:not([open]) {
+          display: none;
+        }
+        dialog::backdrop {
+          background: none;
+        }
+        main {
+          margin: 0;
+        }
+      }
+      @media (max-width: 345px) {
+        .ring {
+          display: none;
+        }
+        .hero p {
+          font-size: 12px;
+        }
+        .val {
+          font-size: 20px;
+        }
+        .metrics > * {
+          padding: 10px;
+        }
+        .metricName {
+          font-size: 10.5px;
+        }
+        .metrics .tile {
+          width: 24px;
+        }
+        .hero h2 {
+          font-size: 20px;
+        }
+        .hero .primary {
+          padding: 8px;
+          font-size: 12px;
+        }
+      }
+      @media (max-width: 570px) {
+        .hero p {
+          max-width: 92%;
+        }
+        .art {
+          max-width: 47%;
+          right: -3%;
+          bottom: 4%;
+        }
+        .hero .wrap {
+          max-width: 69%;
+        }
+      }
+      @media (max-width: 1010px) {
+        body.open {
+          overflow: hidden;
+        }
+      }
+      h1:focus {
+        outline: none;
+      }
+      #dialogTitle {
+        overflow-wrap: anywhere;
+        min-width: 0;
+        flex: 1;
+      }
+      #notice {
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="mobile" class="between"></div>
+    <button id="shade" aria-label="Close menu" data-do="menu" tabindex="-1"></button>
+    <aside id="sidebar" aria-label="Workspace navigation"></aside>
+    <main>
+      <div id="warning" hidden></div>
+      <div id="content"></div>
+    </main>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <div id="notice" role="status"></div>
+    <input id="packFile" type="file" accept=".json,application/json" hidden />
+    <input id="importFile" type="file" accept=".json,application/json" hidden />
+    <noscript>This study planner needs JavaScript enabled in your browser.</noscript>
+    <script>
+      "use strict";
+      // Icons are drawn on a 24-unit grid. No font, icon or script downloads are needed.
+      const paths = {
+        pulse: "M1 12h6l3-8 4 16 3-8h6",
+        home: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+        task: "M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 14l3 3 5-6",
+        book: "M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14",
+        calendar:
+          "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1",
+        quiz: "M13 2 4 14h7l-1 8 10-13h-8z",
+        chart: "M4 20V10m8 10V4m8 16v-7",
+        card: "M3 8l14-5M2 5l8-3M5 10h15q2 0 2 2v7q0 2-2 2H5q-2 0-2-2v-7q0-2 2-2M8 15h9m-9 3h5",
+        user: "M5 20v-1a7 5 0 0 1 14 0v1M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+        cap: "M1 9l11-5 11 5-11 5zM5 11v5q7 6 14 0v-5m3-1v6",
+        teacher: "M3 5h18v12H3zM8 21l4-4 4 4M8 9h8m-8 4h4",
+        clock: "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M12 6v6l4 2",
+        plus: "M12 5v14M5 12h14",
+        close: "M5 5l14 14M5 19 19 5",
+        right: "M9 6l6 6-6 6",
+        left: "M15 6l-6 6 6 6",
+        arrow: "M4 12h16m-6-6 6 6-6 6",
+        tick: "M4 12l5 5L20 6",
+        menu: "M3 6h18M3 12h18M3 18h18",
+        edit: "M4 16 17 3q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM15 5l4 4",
+        trash: "M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7",
+        down: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
+        moon: "M20 15A9 9 0 0 1 9 3a9.5 9.5 0 1 0 11 12Z",
+        sun: "M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1",
+        db: "M4 6a8 3 0 1 0 16 0A8 3 0 1 0 4 6v12a8 3 0 1 0 16 0V6M4 12a8 3 0 1 0 16 0",
+        code: "M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
+        cpu: "M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3",
+        math: "M5 4h14v16H5zM8 8h8m-8 4h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1",
+        target: "M22 12a10 10 0 1 1-10-10M18 12a6 6 0 1 1-6-6m0 6 9-9m-5 1v4h4",
+        settings:
+          "M4 7h5m4 0h7M4 17h9m4 0h3M13 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0m4 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+        spark: "M10 3q0 9 8 10-8 1-8 9-1-8-9-9 8-1 9-10M19 2v6m-3-3h6",
+      };
+      const icon = (name, size = 19) =>
+        `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+      const brand = `<div class="brand"><span class="mark">${icon("pulse", 26)}</span><span>EduPulse <em>AI</em></span></div>`;
+      // Original inline illustration for the overview.
+      const art = `<svg class="art" viewBox="0 0 430 230" fill="none" aria-hidden="true">
+<defs>
+<linearGradient id="cover" x2=".3" y2="1"><stop stop-color="#957cfc"/><stop offset="1" stop-color="#6144da"/></linearGradient>
+<linearGradient id="spine"><stop stop-color="#4935be"/><stop offset="1" stop-color="#7862f4"/></linearGradient>
+<linearGradient id="mint"><stop stop-color="#40c6af"/><stop offset="1" stop-color="#87ead1"/></linearGradient>
+<linearGradient id="paper"><stop stop-color="#e8e4ff"/><stop offset="1" stop-color="#fffdfb"/></linearGradient>
+</defs>
+<circle cx="230" cy="145" r="123" fill="#fff" opacity=".24"/>
+<ellipse cx="222" cy="204" rx="144" ry="11" fill="#3620a8" opacity=".13"/>
+<g stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path stroke-dasharray="5 6" d="M80 159C-21 64 244 20 356 94S296 208 130 183"/><path d="M95 77l-4 6m-10-22-8 3m17-16-5-8"/></g>
+<path d="M310 164q56-9 57-72-43 10-57 72" fill="#429c95"/><path d="M310 174q49 1 80-35-55-6-80 35" fill="url(#mint)"/><path d="M310 157q-10-53 17-80 18 38-17 80" fill="#53d3b9"/>
+<g transform="rotate(-4 209 180)">
+<path d="M115 158h193l22 14v29H127q-24 0-24-22z" fill="#352891"/>
+<path d="M128 169h204q-9 14 0 27H128q-18-13 0-27" fill="url(#paper)"/>
+<path d="M240 181h79m-51 7h55" stroke="#c6bbec" stroke-width="1.7"/>
+<path d="M120 158h133l14 11H132q-12 9 0 27h136v5H120c-26 0-26-43 0-43" fill="url(#spine)"/>
+<path d="M147 176h84m-82 11h41" stroke="#b0a6fb" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M109 124h193q24 0 24 21t-24 21H103l-16-11z" fill="#168e83"/>
+<path d="M90 134h183v26H90q7-13 0-26" fill="#fffdf7"/>
+<path d="M94 142h80m-79 8h106" stroke="#d8d1f0" stroke-width="1.6"/>
+<path d="M85 134l27-13h190q23 0 23 23t-23 22h-83v-6h13q12-12 0-26z" fill="url(#mint)"/>
+<path d="M252 138v23m8-23v23m36-23v23" stroke="#138a80" stroke-width="3"/>
+<g transform="rotate(6 198 115)">
+<path d="M119 85h185v39H119q-22 0-22-20t22-19" fill="#d47a34"/>
+<path d="M137 93h167q-9 14 0 26H142z" fill="url(#paper)"/>
+<path d="M115 85h105v8q-12 13 0 26v5H114q-19 0-19-20 0-19 20-19" fill="#ffb650"/>
+<path d="M120 95v19m8-19v19m66-19v19" stroke="#f48742" stroke-width="4"/>
+<path d="M241 101h19v33l-10-7-9 7z" fill="#fa6878"/></g>
+<g transform="rotate(-10 192 74)">
+<path d="M134 56v31q50 34 105-1V56" fill="url(#spine)"/>
+<path d="M93 49l93-34 101 35v7l-99 36-95-36z" fill="#362790"/>
+<path d="M93 49l93-34 101 35-99 36z" fill="url(#cover)"/>
+<path d="M188 50l-68 16v38" stroke="#ffca66" stroke-width="3"/>
+<ellipse cx="188" cy="49" rx="9" ry="5" fill="#4831b1"/>
+<path d="M112 119l3-16q5-8 10 0l3 16z" fill="#ffb945"/><circle cx="120" cy="101" r="5" fill="#ffdf88"/></g>
+<g transform="rotate(29 312 110)">
+<path d="M304 30q9-5 18 0v121l-9 25-9-25z" fill="#ffd9a2"/>
+<path d="M304 42h18v109h-18z" fill="#ffb23f"/><path d="M304 42h6v109h-6" fill="#ffda74"/><path d="M317 42h5v109h-5" fill="#f68c37"/><path d="M304 37v-9q9-8 18 0v9" fill="#ff7f88"/><path d="M304 37h18v9h-18" fill="#7466bc"/><path d="M309 165h8l-4 11z" fill="#453879"/></g>
+<path id="star" d="M66 101q2 14 14 15-12 2-14 15-1-13-14-15 13-1 14-15" fill="#fff"/>
+<use href="#star" x="204" y="-85" fill="#fff"/>
+<path d="M376 48q2 16 15 17-13 2-15 17-2-15-15-17 13-1 15-17" fill="#ffaf31"/>
+<circle cx="41" cy="81" r="4" fill="#9989fb"/><circle cx="357" cy="187" r="5" fill="#9787f7"/>
+</svg>`;
+
+      // Course content remains available when a user clears the example planner.
+      const courses = [
+        [
+          "Data Structures",
+          "code",
+          "",
+          "Linear structures",
+          `Stack: The last item pushed is the first popped (LIFO). Undo history is a common use.
+Queue: The earliest item enqueued leaves first (FIFO). A print queue is one example.
+Array: A fixed-size element at index i has address base + i × element size. Random access takes O(1).
+Linked list: Each node stores a value and a link. Finding the nth node from the head takes O(n).`,
+          [
+            [
+              "What is the time complexity of accessing an array element by index?",
+              ["O(n)", "O(1)", "O(log n)", "O(n²)"],
+              1,
+              "A direct offset locates the element without a scan.",
+            ],
+            [
+              "Push 4, then 9 onto an empty stack. What does pop return?",
+              ["4", "13", "9", "0"],
+              2,
+              "A stack removes the last item added.",
+            ],
+            [
+              "Which structure serves requests in arrival order?",
+              ["FIFO queue", "Stack", "Max heap", "Set"],
+              0,
+              "FIFO means first in, first out.",
+            ],
+          ],
+        ],
+        [
+          "Database Management",
+          "db",
+          "blue",
+          "Keys and normal forms",
+          `Primary key: A chosen candidate key that identifies a row uniquely and cannot contain nulls.
+Foreign key: A column or group of columns referencing a key in another table or the same table.
+1NF: Each field holds one atomic value. Avoid repeating groups.
+2NF: In 1NF, every non-prime attribute depends on the whole of each candidate key, not just part of one.
+3NF: For each nontrivial dependency X → A, X must be a superkey or A must be part of a candidate key.`,
+          [
+            [
+              "Which constraint identifies each row and rules out NULL?",
+              ["DEFAULT", "CHECK", "PRIMARY KEY", "FOREIGN KEY"],
+              2,
+              "A primary key is unique and non-null.",
+            ],
+            [
+              "What does SELECT COUNT(*) FROM students return?",
+              ["Column names", "Number of rows", "Highest ID", "All names"],
+              1,
+              "COUNT(*) counts every row, including rows with null fields.",
+            ],
+            [
+              "Which normal form first eliminates partial dependencies of non-prime attributes on candidate keys?",
+              ["1NF", "2NF", "3NF", "BCNF"],
+              1,
+              "2NF requires full dependence on the candidate keys.",
+            ],
+          ],
+        ],
+        [
+          "Web Technologies",
+          "code",
+          "orange",
+          "Responsive layouts",
+          `Flexbox: A one-dimensional layout for arranging items along a row or a column.
+Grid: A two-dimensional layout for arranging content in rows and columns.
+Media query: A CSS rule that applies styles when a condition such as viewport width is met.
+Semantic HTML: Elements such as nav and main describe the role of their content.`,
+          [
+            [
+              "Which declaration creates a flex container?",
+              ["flex: on", "display: flex", "position: flex", "layout: row"],
+              1,
+              "The display property sets the layout mode.",
+            ],
+            [
+              "Which element is intended for a navigation region?",
+              ["span", "section", "nav", "p"],
+              2,
+              "The nav element identifies a collection of navigation links.",
+            ],
+            [
+              "Which CSS feature tests viewport width?",
+              ["@media", "@font-face", "@keyframes", "@import"],
+              0,
+              "Media queries can apply styles based on width.",
+            ],
+          ],
+        ],
+        [
+          "Discrete Math",
+          "math",
+          "mint",
+          "Graphs and sets",
+          `Vertex: A point in a graph. An edge joins two vertices.
+Degree: The number of edge ends incident to a vertex in an undirected graph. A loop counts twice.
+Tree: A connected undirected graph without cycles. A tree with n vertices has n − 1 edges.
+Intersection: The set of elements belonging to both input sets.`,
+          [
+            [
+              "How many edges are in a tree with eight vertices?",
+              ["8", "16", "7", "9"],
+              2,
+              "A tree has one fewer edge than vertices.",
+            ],
+            [
+              "What is the intersection of {1,2} and {2,3}?",
+              ["{2}", "{1,3}", "{1,2,3}", "∅"],
+              0,
+              "Only 2 belongs to both sets.",
+            ],
+            [
+              "An undirected graph has 5 edges. What is its degree sum?",
+              ["5", "10", "25", "0"],
+              1,
+              "Every edge contributes two ends.",
+            ],
+          ],
+        ],
+        [
+          "Operating Systems",
+          "cpu",
+          "rose",
+          "CPU scheduling",
+          `Process: A program in execution with its own execution state and resources.
+Round robin: Ready processes take turns running for at most one time quantum before rotating.
+Waiting time: Total time a process spends in the ready queue.
+Turnaround time: Completion time minus arrival time.`,
+          [
+            [
+              "Which scheduling method rotates through ready processes using time slices?",
+              ["FCFS", "Non-preemptive SJF", "Round robin", "LIFO"],
+              2,
+              "Round robin gives each ready process a turn.",
+            ],
+            [
+              "A process arrives at time 3 and finishes at 15. What is its turnaround time?",
+              ["3", "12", "15", "18"],
+              1,
+              "Subtract arrival from completion, giving 15 − 3 = 12.",
+            ],
+            [
+              "Which state means a process can run and is waiting for CPU time?",
+              ["Ready", "Blocked", "Terminated", "New"],
+              0,
+              "A ready process is waiting for the scheduler to assign the CPU.",
+            ],
+          ],
+        ],
+        [
+          "C Programming",
+          "code",
+          "blue",
+          "Pointers and recursion",
+          `Pointer: A variable that stores an address. If p points to a valid int, *p accesses that integer.
+Address operator: &x gives the address of x.
+Base case: A condition that stops recursion. For nonnegative integers, 0! = 1.
+Pointer arithmetic: Incrementing a pointer to an array element advances it by one element.`,
+          [
+            [
+              "What value should factorial(0) return?",
+              ["0", "1", "−1", "2"],
+              1,
+              "The empty product is 1. Returning 0 would make all positive factorials 0.",
+            ],
+            [
+              "Which expression returns the address of int x?",
+              ["*x", "x++", "&x", "x*2"],
+              2,
+              "Unary & takes an address.",
+            ],
+            [
+              "For int a[5], what is the last valid index?",
+              ["4", "5", "6", "1"],
+              0,
+              "C arrays start at index 0.",
+            ],
+          ],
+        ],
+        [
+          "Statistics",
+          "chart",
+          "mint",
+          "Central tendency and spread",
+          `Arithmetic mean: Sum the values and divide by their count. For frequencies use Σfx / Σf.
+Median: The middle observation after sorting. For an even count, average the middle two.
+Mode: A value with the highest frequency.
+Standard deviation: A measure of spread that stays unchanged when the same constant is added to every value.
+Coefficient of variation: For a positive mean, divide the standard deviation by the mean and multiply by 100%.`,
+          [
+            ["What is the mean of 2, 4 and 9?", ["4", "5", "6", "15"], 1, "(2 + 4 + 9) / 3 = 5."],
+            [
+              "The standard deviation is 4. Add 5 to every value. What is the new SD?",
+              ["9", "20", "4", "1"],
+              2,
+              "The mean moves by 5 too, so the deviations stay the same.",
+            ],
+            [
+              "Which graph uses cumulative frequency to find a median?",
+              ["Ogive", "Pie chart", "Scatter plot", "Bar chart"],
+              0,
+              "Read across at half the total frequency, then down to the value axis.",
+            ],
+          ],
+        ],
+        [
+          "Digital Electronics",
+          "cpu",
+          "",
+          "Numbers and logic",
+          `Binary fraction: Places after the binary point have weights 1/2, 1/4, 1/8 and so on.
+Binary to Gray: Copy the first bit. XOR each adjacent pair of original binary bits for the rest.
+Two’s complement: Invert the bits and add one, keeping the chosen width.
+D flip-flop: On the active clock edge, Q takes the value of D when timing requirements are met.`,
+          [
+            [
+              "What is binary 101.101 in decimal?",
+              ["5.125", "5.625", "6.5", "5.75"],
+              1,
+              "4 + 1 + 1/2 + 1/8 = 5.625.",
+            ],
+            [
+              "Convert binary 1101 to Gray code.",
+              ["1101", "0110", "1011", "1111"],
+              2,
+              "Copy 1. Compare 11, 10 and 01 to obtain 0, 1 and 1.",
+            ],
+            [
+              "D is stable at 0 at the active clock edge of a D flip-flop. What is the next Q?",
+              ["0", "1", "Toggles", "Invalid"],
+              0,
+              "An edge-triggered D flip-flop samples D on its active edge.",
+            ],
+          ],
+        ],
+      ];
+      const notes = courses.map(([s, , , title, body], i) => ({ id: "n" + i, s, title, body }));
+      const bank = courses.flatMap(([s, , , , , qs], i) =>
+        qs.map(([title, opts, ans, why], j) => ({ id: "q" + i + j, s, title, opts, ans, why })),
+      );
+      const $ = (selector) => document.querySelector(selector);
+      const esc = (value) =>
+        String(value).replace(
+          /[&<>"']/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+        );
+      const pad = (n) => String(n).padStart(2, "0");
+      const local = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const today = () => local(new Date());
+      const asDate = (d) => new Date(d + "T12:00:00");
+      function shift(n, d = today()) {
+        const dt = asDate(d);
+        dt.setDate(dt.getDate() + n);
+        return local(dt);
+      }
+      const dayNumber = (d) => (asDate(d).getDay() + 6) % 7;
+      const monday = (d) => shift(-dayNumber(d), d);
+      const fmt = (d, opts = { day: "numeric", month: "short" }) =>
+        asDate(d).toLocaleDateString("en-GB", opts);
+      const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+      const id = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      const hrs = (n) => +(n / 60).toFixed(1);
+      const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
+      const total = (rows, key) => rows.reduce((sum, r) => sum + r[key], 0);
+      const key = "edupulse.workspace.v1";
+      function blank() {
+        return {
+          version: 1,
+          demo: false,
+          name: "Student",
+          course: "My workspace",
+          goal: 12,
+          tasks: [],
+          sessions: [],
+          notes: [],
+          questions: [],
+          attendance: [],
+          history: [],
+          logs: [],
+        };
+      }
+      function demo() {
+        const db = { ...blank(), demo: true, name: "Ganesh", course: "BCA · Semester 1", goal: 18 };
+        db.tasks = [
+          ["Binary search tree implementation", 0, 0],
+          ["SQL normalization worksheet", 1, 1],
+          ["Responsive layouts with Flexbox", 2, 3],
+          ["Graph theory problem set", 3, 5],
+          ["Process scheduling report", 4, -1, true],
+          ["Array operations", 0, -2, true],
+        ].map(([title, i, n, done = false]) => ({ id: id(), title, s: courses[i][0], due: shift(n), done }));
+        db.attendance = [
+          [23, 25],
+          [18, 20],
+          [19, 23],
+          [17, 19],
+        ].map(([present, count], i) => ({ id: id(), s: courses[i][0], present, count }));
+        db.logs = [
+          { id: id(), date: today(), minutes: 150, s: courses[0][0] },
+          { id: id(), date: today(), minutes: 90, s: courses[1][0] },
+        ];
+        db.history = [3, 2, 3].map((score, i) => ({
+          id: id(),
+          date: shift(i - 3),
+          s: courses[i][0],
+          score,
+          count: 3,
+        }));
+        const labels = [
+          "DSA lecture",
+          "Database lab",
+          "Web development",
+          "Discrete math",
+          "OS architecture",
+          "Coding practice",
+          "Statistics revision",
+          "Digital logic",
+        ];
+        for (let day = 0; day < 7; day++) {
+          const list = day === dayNumber(today()) ? [0, 1, 5] : [day % 8, (day + 3) % 8];
+          list.forEach((n, i) =>
+            db.sessions.push({
+              id: id(),
+              day,
+              title: labels[n],
+              s: courses[n][0],
+              time: ["09:00", "11:30", "15:00"][i],
+              minutes: [60, 90, 45][i],
+            }),
+          );
+        }
+        return db;
+      }
+      // Local storage and portable backups use the same schema. Never render imported markup.
+      function validate(x) {
+        const str = (v, n) => typeof v === "string" && v.trim().length > 0 && v.length <= n;
+        const num = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+        const date = (v) =>
+          typeof v === "string" &&
+          /^\d{4}-\d{2}-\d{2}$/.test(v) &&
+          v >= "1900-01-01" &&
+          v <= "9999-12-31" &&
+          local(asDate(v)) === v;
+        const title = (r) => str(r.title, 120);
+        const rules = {
+          tasks: (r) => title(r) && date(r.due) && typeof r.done === "boolean",
+          sessions: (r) =>
+            title(r) &&
+            num(r.day, 0, 6) &&
+            typeof r.time === "string" &&
+            /^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) &&
+            num(r.minutes, 1, 720),
+          notes: (r) => title(r) && str(r.body, 30000),
+          questions: (r) =>
+            title(r) &&
+            Array.isArray(r.opts) &&
+            r.opts.length === 4 &&
+            r.opts.every((o) => str(o, 160)) &&
+            new Set(r.opts).size === 4 &&
+            num(r.ans, 0, 3) &&
+            str(r.why, 500),
+          attendance: (r) => num(r.count, 1, 9999) && num(r.present, 0, r.count),
+          history: (r) => date(r.date) && num(r.count, 1, 10000) && num(r.score, 0, r.count),
+          logs: (r) => date(r.date) && num(r.minutes, 1, 1440),
+        };
+        const seen = new Set([...notes, ...bank].map((r) => r.id));
+        if (
+          !x ||
+          x.version !== 1 ||
+          typeof x.demo !== "boolean" ||
+          !str(x.name, 40) ||
+          !str(x.course, 60) ||
+          !num(x.goal, 1, 168)
+        )
+          return false;
+        for (const [k, ok] of Object.entries(rules)) {
+          if (!Array.isArray(x[k])) return false;
+          for (const r of x[k]) {
+            if (
+              !r ||
+              !str(r.id, 50) ||
+              !/^[a-zA-Z0-9_-]+$/.test(r.id) ||
+              seen.has(r.id) ||
+              !str(r.s, 60) ||
+              !ok(r)
+            )
+              return false;
+            seen.add(r.id);
+          }
+        }
+        return true;
+      }
+      let persistent = true;
+      function warn() {
+        persistent = false;
+        $("#warning").hidden = false;
+        $("#warning").textContent =
+          "Storage is unavailable or the saved workspace could not be read. Changes are temporary. Export a backup before closing this tab.";
+      }
+      function load() {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return demo();
+          const x = JSON.parse(raw);
+          if (validate(x)) return x;
+        } catch {}
+        warn();
+        return blank();
+      }
+      let db = load();
+      window.addEventListener("storage", (e) => {
+        if (e.key !== key && e.key !== null) return;
+        warn();
+        $("#warning").textContent =
+          "Another tab changed this workspace. Saving is paused here to prevent overwriting it. Export any work you need, then reload.";
+      });
+      try {
+        document.documentElement.classList.toggle("dark", localStorage.getItem("edupulse.theme") === "dark");
+      } catch {}
+      let tab = "home",
+        teacher = false,
+        selected = today(),
+        filter = "Open",
+        query = "",
+        quiz = null,
+        deck = null;
+      const modal = $("#modal");
+      const nav = {
+        home: "Overview",
+        task: "Assignments",
+        calendar: "Timetable",
+        book: "Subjects & notes",
+        card: "Revision cards",
+        quiz: "Practice quiz",
+        chart: "Progress",
+        settings: "Settings",
+      };
+      const subjects = () => [
+        ...new Set([
+          ...courses.map((c) => c[0]),
+          ...[...db.tasks, ...db.sessions, ...db.notes, ...db.questions, ...db.logs, ...db.attendance].map(
+            (r) => r.s,
+          ),
+        ]),
+      ];
+      const course = (s) => courses.find((c) => c[0] === s) || [s, "book", ""];
+      const tile = (s) => `<span class="tile ${course(s)[2]}">${icon(course(s)[1], 21)}</span>`;
+      const btn = (cmd, label, symbol = "", style = "btn", ref = "") =>
+        `<button type="button" class="${style}" data-do="${cmd}" data-id="${esc(ref)}">${symbol ? icon(symbol, 17) : ""}${esc(label)}</button>`;
+      const ib = (cmd, label, symbol, ref = "") =>
+        `<button type="button" class="icon ${symbol === "trash" ? "del" : ""}" data-do="${cmd}" data-id="${esc(ref)}" title="${esc(label)}" aria-label="${esc(label)}">${icon(symbol)}</button>`;
+      const jump = (to, label = "View all") =>
+        `<button class="link" data-do="go" data-id="${to}">${label}${icon("right", 15)}</button>`;
+      const heading = (name, actions = "") =>
+        `<div class="between head"><h2>${esc(name)}</h2><div class="actions">${actions}</div></div>`;
+      const empty = (symbol, title, detail, action = "") =>
+        `<div class="empty">${icon(symbol, 30)}<h3>${esc(title)}</h3><p>${esc(detail)}</p>${action}</div>`;
+      const sortTasks = () => [...db.tasks].sort((a, b) => a.done - b.done || a.due.localeCompare(b.due));
+      const sessions = (d) =>
+        db.sessions.filter((r) => r.day === dayNumber(d)).sort((a, b) => a.time.localeCompare(b.time));
+      const weekly = () =>
+        total(
+          db.logs.filter((r) => r.date >= monday(today()) && r.date <= today()),
+          "minutes",
+        );
+      const allNotes = () => [...db.notes, ...notes],
+        allQuestions = () => [...db.questions, ...bank];
+      function notify(text) {
+        clearTimeout(notify.timer);
+        $("#notice").textContent = text;
+        notify.timer = setTimeout(() => ($("#notice").textContent = ""), 3000);
+      }
+      function save(message) {
+        if (persistent)
+          try {
+            localStorage.setItem(key, JSON.stringify(db));
+          } catch {
+            warn();
+          }
+        if (modal.open) modal.close();
+        render();
+        if (message) notify(message);
+      }
+      function go(next) {
+        if (!Object.hasOwn(nav, next)) return;
+        tab = next;
+        filter = "Open";
+        query = "";
+        selected = today();
+        document.body.classList.remove("open");
+        render();
+        window.scrollTo(0, 0);
+        $("h1").focus({ preventScroll: true });
+      }
+      function render() {
+        const dark = document.documentElement.classList.contains("dark");
+        const theme = ib("theme", dark ? "Use light theme" : "Use dark theme", dark ? "sun" : "moon");
+        $("#mobile").innerHTML =
+          ib("menu", "Open menu", "menu") +
+          brand +
+          (db.demo ? btn("go", "Demo", "", "link", "settings") : "") +
+          theme;
+        const navButton = (k) =>
+          `<button data-do="go" data-id="${k}" ${tab === k ? 'aria-current="page"' : ""}>${icon(k, 20)}${nav[k]}</button>`;
+        $("#sidebar").innerHTML =
+          `${brand}<nav><div class="navTitle">Workspace</div>${["home", "task", "calendar"].map(navButton).join("")}<div class="navTitle">Learning</div>${["book", "card", "quiz", "chart"].map(navButton).join("")}</nav>
+<div class="bottom"><div class="sandbox"><div class="row">${icon(db.demo ? "spark" : "down", 17)}<b>${db.demo ? "Demo workspace" : "Local workspace"}</b></div><p>${db.demo ? "Try the sample data or start with a blank planner." : "Your data stays in this browser."}</p>${db.demo ? jump("settings", "Start fresh") : btn("export", "Export backup", "", "link")}</div></div>
+<nav>${navButton("settings")}</nav><hr style="margin:10px 0 3px"><button class="profile" data-do="profile"><span class="avatar">${esc([...db.name][0].toUpperCase())}</span><span class="grow">${esc(db.name)}<small class="clip">${esc(db.course)}</small></span>${icon("right", 16)}</button>`;
+        const view = {
+          home: overview,
+          task: assignments,
+          book: materials,
+          calendar: timetable,
+          chart: progress,
+          quiz: quizView,
+          card: cards,
+          settings: settings,
+        };
+        $("#content").innerHTML =
+          `<header class="between"><div><h1 tabindex="-1">${nav[tab]}</h1><span class="date dim">${icon("calendar", 15)}${fmt(today(), { weekday: innerWidth < 570 ? "short" : "long", day: "numeric", month: innerWidth < 570 ? "short" : "long", year: "numeric" })}</span></div>
+<div class="row">${theme}<div class="switch" aria-label="Workspace mode"><button data-do="student" aria-pressed="${!teacher}">${icon("cap", 17)}Student</button><button data-do="teacher" aria-pressed="${teacher}">${icon("teacher", 17)}Teacher</button></div></div></header>${view[tab]()}`;
+        document.title = nav[tab] + " · EduPulse AI";
+      }
+      function metric(label, symbol, tone, value, caption, ratio, dest) {
+        return `<button class="panel" data-do="go" data-id="${dest}"><span class="row"><span class="tile ${tone}">${icon(symbol, 21)}</span><span class="metricName">${label}</span></span><span class="between metricData"><span class="val">${value}</span><span class="ring ${tone}" style="--pct:${Math.min(100, ratio)}%;color:var(--${{ orange: "orange", blue: "blue", mint: "green" }[tone] || "violet"})" aria-hidden="true"></span></span><small>${caption}</small></button>`;
+      }
+      function metrics() {
+        const attended = total(db.attendance, "present"),
+          classes = total(db.attendance, "count"),
+          a = pct(attended, classes);
+        const done = db.tasks.filter((t) => t.done).length,
+          all = db.tasks.length;
+        const q = pct(total(db.history, "score"), total(db.history, "count"));
+        const time = weekly();
+        return `<div class="metrics">${metric("Attendance", "cap", "", classes ? a + "%" : "—", classes ? `${attended} of ${classes} classes` : "Add class totals", a, "chart")}
+${metric("Assignments", "task", "orange", `${all - done} <span>open</span>`, `${done} of ${all} completed`, pct(done, all), "task")}
+${metric("Quiz average", "target", "mint", db.history.length ? q + "%" : "—", `${db.history.length} quiz${db.history.length === 1 ? "" : "zes"} completed`, q, "quiz")}
+${metric("Weekly study", "clock", "blue", `${hrs(time)} <span>/ ${db.goal} h</span>`, `${pct(time, db.goal * 60)}% of weekly goal`, pct(time, db.goal * 60), "chart")}</div>`;
+      }
+      function overview() {
+        const active = sortTasks().filter((r) => !r.done);
+        const soon = active.filter((r) => r.due >= today() && r.due <= shift(6)).length;
+        const late = active.filter((r) => r.due < today()).length;
+        const message = late
+          ? `${late} overdue assignment${late === 1 ? "" : "s"}. Review your deadlines first.`
+          : soon
+            ? `You have ${soon} assignment${soon === 1 ? "" : "s"} due in the next 7 days.`
+            : "No deadlines in the next 7 days. Ready to practise?";
+        return `<div class="stack home"><section class="hero">${art}<div class="wrap"><h2>${teacher ? "Teaching workspace" : `Welcome back, ${esc(db.name)}!`}</h2><p>${teacher ? "Create practice questions and class materials on this device." : message}</p>
+<button class="primary" data-do="${teacher ? "question" : late ? "go" : "quick"}" data-id="${late && !teacher ? "task" : ""}">${teacher ? "Add question" : late ? "View assignments" : quiz ? "Resume quiz" : "Start a quiz"}${icon("arrow", 18)}</button></div></section>
+${teacher ? `<div class="panel">${heading("Teaching tools")}<div class="actions">${btn("task", "New assignment", "plus")}${btn("note", "Add class notes", "book")}${btn("session", "Plan class", "calendar")}${btn("makePack", "Create study pack", "down")}${jump("quiz", "Question bank")}</div><p class="dim" style="margin-top:13px">Both views share one local workspace. Students can import shared packs in Subjects &amp; notes.</p></div>` : metrics()}
+<div class="mainGrid"><section class="panel">${heading("Upcoming assignments", jump("task"))}${active.slice(0, 4).map(taskRow).join("") || empty("task", "All caught up", "Add an assignment to track a deadline.", btn("task", "Add assignment", "plus", "primary"))}</section>
+<section class="panel">${heading(selected === today() ? "Today’s schedule" : fmt(selected, { weekday: "short", day: "numeric", month: "short" }), jump("calendar", "Timetable"))}${week()}${slots(false)}</section></div></div>`;
+      }
+      function taskRow(r) {
+        const label = r.done
+          ? "Done"
+          : r.due < today()
+            ? "Overdue"
+            : r.due === today()
+              ? "Today"
+              : r.due === shift(1)
+                ? "Tomorrow"
+                : fmt(r.due);
+        const tone = r.done ? "mint" : r.due <= today() ? "rose" : r.due === shift(1) ? "orange" : "neutral";
+        return `<div class="item task ${r.done ? "taskDone" : ""}"><button class="check" data-do="done" data-id="${r.id}" aria-label="Complete ${esc(r.title)}" aria-pressed="${r.done}">${r.done ? icon("tick", 16) : ""}</button>${tile(r.s)}<div class="grow"><button class="textBtn" data-do="task" data-id="${r.id}">${esc(r.title)}</button><small>${esc(r.s)}${tab === "task" ? " · " + fmt(r.due, { day: "numeric", month: "short", year: "numeric" }) : ""}</small></div><span class="tag ${tone}">${label}</span></div>`;
+      }
+      function assignments() {
+        const list = sortTasks().filter((r) => filter === "All" || r.done === (filter === "Completed"));
+        return `<section class="panel">${heading("Assignment list", btn("task", "Add assignment", "plus", "primary"))}<div class="switch">${["Open", "Completed", "All"].map((f) => `<button data-do="filter" data-id="${f}" aria-pressed="${filter === f}">${f}</button>`).join("")}</div>${list.map(taskRow).join("") || empty("task", "No matching assignments", "Choose another filter or add a new assignment.")}</section>`;
+      }
+      function week() {
+        return `<div class="week">${days
+          .map((name, i) => {
+            const date = shift(i, monday(selected));
+            return `<button data-do="date" data-id="${date}" aria-label="${name}, ${fmt(date)}" aria-pressed="${date === selected}" ${date === today() ? 'aria-current="date"' : ""}><small>${name.slice(0, 3)}</small>${asDate(date).getDate()}</button>`;
+          })
+          .join("")}</div>`;
+      }
+      function slots(full) {
+        return (
+          sessions(selected)
+            .map((r) => {
+              const [h, m] = r.time.split(":").map(Number);
+              const tone = { "": "violet", blue: "blue", mint: "green", orange: "orange", rose: "red" }[
+                course(r.s)[2]
+              ];
+              return `<div class="slot"><time>${h % 12 || 12}:${pad(m)} ${h >= 12 ? "PM" : "AM"}</time><button data-do="session" data-id="${r.id}" style="color:var(--${tone})"><span><b>${esc(r.title)}</b><small>${esc(r.s)} · ${r.minutes} min</small></span></button>${full ? ib("fromSlot", "Log study time", "clock", r.id) : ""}</div>`;
+            })
+            .join("") ||
+          empty(
+            "calendar",
+            "No sessions",
+            "Plan a recurring weekly class or study block.",
+            btn("session", "Add session", "plus"),
+          )
+        );
+      }
+      function timetable() {
+        return `<section class="panel">${heading("Weekly timetable", btn("session", "Add session", "plus", "primary"))}<p class="dim">Sessions repeat every week. Select a session to edit it or use the clock to log study time.</p>${week()}<hr><div class="between" style="margin-top:18px"><h3>${days[dayNumber(selected)]}, ${fmt(selected)}</h3>${btn("date", "Today", "", "link", today())}</div>${slots(true)}</section>`;
+      }
+
+      // Notes and definition cards. The parser only uses the supplied text.
+      function materials() {
+        return `<section class="stack"><div class="between actions"><input class="narrow" style="min-width:min(240px,100%);flex:1" id="search" aria-label="Search notes" placeholder="Search a subject, topic or keyword" value="${esc(query)}"><div class="actions">${btn("addPack", "Import pack")}${btn("makePack", "Create pack")}${btn("note", "New note", "plus", "primary")}</div></div><div id="results" class="two">${noteList()}</div></section>`;
+      }
+      function noteList() {
+        return (
+          allNotes()
+            .filter((r) =>
+              [r.title, r.s, r.body].join(" ").toLowerCase().includes(query.toLowerCase().trim()),
+            )
+            .map(
+              (
+                r,
+              ) => `<article class="panel stack"><div class="row">${tile(r.s)}<div class="grow"><small>${esc(r.s)}</small><h3>${esc(r.title)}</h3></div></div><p class="excerpt">${esc(r.body)}</p>
+<div class="between"><div class="actions">${btn("read", "Read note", "", "btn", r.id)}${btn("revise", "Study cards", "", "link", r.id)}</div>${ib("download", "Download " + r.title, "down", r.id)}</div></article>`,
+            )
+            .join("") || empty("book", "No matching notes", "Try another term or add your own note.")
+        );
+      }
+      // Extract representative sentences without generating claims beyond the source.
+      function highlights(text) {
+        const skip = new Set(
+          "the and you your our into his her its that this with for not can which was when from are will have been has each their more then than about also what should some them they only one any all".split(
+            " ",
+          ),
+        );
+        const counts = new Map();
+        const entries = [
+          ...new Set(
+            text
+              .split(/\n+|(?<=[.!?।])\s+/u)
+              .map((t) => t.trim())
+              .filter(Boolean),
+          ),
+        ].map((line, i) => {
+          const words = [
+            ...new Set(
+              (line.toLowerCase().match(/[\p{L}\p{N}\p{M}]+/gu) || []).filter(
+                (word) => word.length > 2 && !skip.has(word),
+              ),
+            ),
+          ];
+          for (const word of words) counts.set(word, (counts.get(word) || 0) + 1);
+          return { line, i, words };
+        });
+        const rank = (r) =>
+          r.words.reduce((a, w) => a + Math.log(1 + counts.get(w)), 0) / Math.sqrt(1 + r.words.length);
+        return entries
+          .map((r) => ({ ...r, score: rank(r) }))
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3)
+          .sort((a, b) => a.i - b.i)
+          .map((r) => r.line);
+      }
+      function summarise(ref) {
+        const r = ref ? allNotes().find((n) => n.id === ref) : null;
+        const lines = highlights(r ? r.body : $("#source").value);
+        if (!lines.length) {
+          $("#cardErr").textContent = "Paste your notes first.";
+          return;
+        }
+        show(
+          "Quick summary",
+          `<div class="stack"><p class="dim">Up to three sentences from your text, selected by word frequency and kept in their original order.</p>${lines.map((line) => `<p class="pad">${esc(line)}</p>`).join("")}<div class="actions">${r ? btn("read", "Full note", "left", "btn", ref) : ""}${btn("print", "Print / PDF")}<button id="saveExtract" class="primary">Download text</button></div></div>`,
+        );
+        $("#saveExtract").onclick = () =>
+          download("EduPulse-summary.txt", lines.join("\n\n"), "text/plain;charset=utf-8");
+      }
+      let asDraft = "";
+
+      function makeCards(text) {
+        const lines = text
+          .split(/\r?\n/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const pairs = [];
+        for (const line of lines) {
+          const match = line.match(/^(.{1,100}?)(?:\s*[:：]\s*|\s+[—–-]\s+|\s+(?:is|are|means)\s+)(.+)$/i);
+          if (match) {
+            pairs.push([match[1].trim(), match[2].trim()]);
+            continue;
+          }
+          const words = line.split(/\s+/);
+          const cut = Math.min(6, Math.ceil(words.length / 2));
+          if (words.length >= 3)
+            pairs.push([words.slice(0, cut).join(" ") + " …", words.slice(cut).join(" ")]);
+        }
+        return pairs.filter(([a, b]) => a && b);
+      }
+      function beginDeck(body, name) {
+        const pairs = makeCards(body);
+        if (!pairs.length) return false;
+        deck = { pairs, name, pos: 0, back: false };
+        modal.close();
+        go("card");
+        return true;
+      }
+      function cards() {
+        if (deck) {
+          const { name, pairs, pos, back } = deck;
+          return `<section class="panel deck stack">${heading(name, btn("endCards", "Close deck", "close"))}
+<div class="between dim"><span>Card ${pos + 1} of ${pairs.length}</span><span>${back ? "Answer" : "Prompt"}</span></div>
+<progress value="${pos + 1}" max="${pairs.length}" aria-label="Card progress"></progress><button data-do="flip" class="flip">${esc(pairs[pos][+back])}<small>${back ? "Show prompt" : "Reveal answer"}</small></button><div class="between">${pos === 0 ? "<span></span>" : btn("prevCard", "Previous", "left")}${btn("nextCard", pos === pairs.length - 1 ? "Finish" : "Next card", "arrow", "primary")}</div></section>`;
+        }
+        return `<div class="two"><section class="panel stack"><h2>Make revision cards</h2><p class="dim">Use one definition per line. Separate each term from its meaning with a colon. For plain sentences, the second half becomes the answer.</p>
+<label>Your text<textarea id="source" rows="7" maxlength="30000" placeholder="Stack: Last in, first out&#10;Queue: First in, first out">${esc(asDraft)}</textarea></label><p id="cardErr" role="alert" class="err"></p>
+<div class="actions">${btn("generate", "Make cards", "card", "primary")}${btn("summary", "Quick summary", "spark")}</div><small>Cards and summaries use local text rules. Save text in Subjects & notes for later use.</small></section>
+<section class="panel">${heading("Study from notes")}${allNotes()
+          .map(
+            (r) =>
+              `<div class="item">${tile(r.s)}<div class="grow"><button class="textBtn" data-do="revise" data-id="${r.id}">${esc(r.title)}</button><small>${esc(r.s)}</small></div>${ib("revise", "Study " + r.title, "right", r.id)}</div>`,
+          )
+          .join("")}</section></div>`;
+      }
+      function progress() {
+        const rows = (type, data, detail) =>
+          data
+            .map(
+              (r) =>
+                `<div class="item">${tile(r.s)}<div class="grow"><b>${esc(r.s)}</b><small>${detail(r)}</small></div>${ib(type, "Edit " + r.s, "edit", r.id)}</div>`,
+            )
+            .join("");
+        return `<div class="stack">${metrics()}<div class="two">
+<section class="panel">${heading("Attendance", btn("attend", "Add subject", "plus"))}<p class="dim">Record cumulative class totals for each subject.</p>${rows("attend", db.attendance, (r) => `${r.present} of ${r.count} attended · ${pct(r.present, r.count)}%`) || empty("cap", "No attendance yet", "Add your first subject above.")}</section>
+<section class="panel">${heading("Study log", btn("log", "Log time", "plus", "primary"))}<div class="between"><p class="dim">This week · ${weekly()} min of ${db.goal * 60}</p>${btn("profile", "Edit goal", "", "link")}</div><progress aria-label="Weekly study time" value="${weekly()}" max="${db.goal * 60}"></progress>${
+          rows(
+            "log",
+            [...db.logs].sort((a, b) => b.date.localeCompare(a.date)),
+            (r) => `${fmt(r.date, { day: "numeric", month: "short", year: "numeric" })} · ${r.minutes} min`,
+          ) || empty("clock", "No study time yet", "Log the time you actually spent studying.")
+        }</section>
+</div></div>`;
+      }
+      function settings() {
+        return `<div class="two"><section class="panel stack"><h2>Profile & goal</h2><div class="pad"><h3>${esc(db.name)}</h3><p>${esc(db.course)}</p><small>Weekly goal · ${db.goal} hours</small></div>${btn("profile", "Edit profile", "edit")}<hr><h3>Appearance</h3>${btn("theme", "Switch to " + (document.documentElement.classList.contains("dark") ? "light" : "dark") + " theme", "moon")}</section>
+<section class="panel stack"><h2>Workspace data</h2><p>${db.demo ? "You are editing a demo with sample records. Start fresh to remove all workspace records, including any changes you’ve made." : "Your records live in this browser. Clearing site data can remove them."}</p><p class="dim">Both views share this data. Export a backup before changing devices or resetting. Backup files contain your notes and activity in plain text.</p>
+<div class="actions">${btn("export", "Export backup", "down", "primary")}${btn("import", "Import backup")}</div><hr><p class="dim">Built-in study notes and quiz questions stay available after a reset.</p><div class="actions">${btn("clear", db.demo ? "Start fresh" : "Reset workspace", "trash", "danger")}${!db.demo ? btn("demo", "Load demo") : ""}</div></section></div>`;
+      }
+      // A scored attempt is recorded once, when its last answer is checked.
+      function shuffle(list) {
+        const copy = list.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+      function startQuiz(s, questions) {
+        quiz = {
+          s,
+          items: shuffle(questions || allQuestions().filter((q) => !s || q.s === s)).slice(0, 10),
+          pos: 0,
+          choice: null,
+          marked: false,
+          wrong: [],
+          finished: false,
+        };
+        go("quiz");
+      }
+      function quizView() {
+        if (teacher)
+          return `<section class="panel">${heading("Question bank", btn("question", "New question", "plus", "primary"))}<p class="dim">Select a question to edit your own or copy a built-in one. Switch to Student to practise.</p>${allQuestions()
+            .map(
+              (q) =>
+                `<div class="item">${tile(q.s)}<div class="grow"><button data-do="question" data-id="${q.id}" class="textBtn">${esc(q.title)}</button><small>${esc(q.s)} · ${bank.includes(q) ? "Built-in" : "Custom"}</small></div></div>`,
+            )
+            .join("")}</section>`;
+        if (!quiz) {
+          const qs = allQuestions();
+          return `<div class="mainGrid"><section class="panel">${heading("Choose a subject", btn("quick", "Mixed quiz", "quiz", "primary"))}<p class="dim">Up to 10 questions per round, with an explanation after each answer.</p>
+${[...new Set(qs.map((q) => q.s))].map((s) => `<div class="item">${tile(s)}<div class="grow"><button class="textBtn" data-do="subjectQuiz" data-id="${esc(s)}">${esc(s)}</button><small>${qs.filter((q) => q.s === s).length} available</small></div>${ib("subjectQuiz", "Start " + s, "right", s)}</div>`).join("")}</section>
+<section class="panel">${heading("Quiz history")}${db.history.map((r) => `<div class="item"><div class="grow"><b>${esc(r.s)}</b><small>${fmt(r.date, { day: "numeric", month: "short", year: "numeric" })}</small></div><span class="tag mint">${r.score} / ${r.count}</span></div>`).join("") || empty("target", "No attempts yet", "Finish a round to see your score.")}</section></div>`;
+        }
+        const { items, pos, choice, marked, wrong, finished } = quiz;
+        if (finished)
+          return `<div class="deck panel stack"><h2>Quiz complete</h2><div class="notice"><div class="val">${items.length - wrong.length} / ${items.length}</div><p>${wrong.length ? "Review the explanations below." : "Every answer was correct."}</p></div>
+<div class="actions">${wrong.length ? btn("retry", "Retry missed questions", "", "primary") : ""}${btn("quit", "Choose another quiz")}</div>${wrong.map((q) => `<div class="pad"><h3>${esc(q.title)}</h3><p>${esc(q.opts[q.ans])}</p><p class="dim">${esc(q.why)}</p></div>`).join("")}</div>`;
+        const q = items[pos];
+        return `<section class="panel deck stack"><div class="between dim"><span>${esc(q.s)} · ${pos + 1} of ${items.length}</span>${btn("quit", "Exit", "close", "link")}</div><progress aria-label="Quiz progress" value="${pos + 1}" max="${items.length}"></progress><h2>${esc(q.title)}</h2>
+${q.opts.map((o, i) => `<button data-do="choose" data-id="${i}" ${marked ? "disabled" : `aria-pressed="${i === choice}"`} class="option ${marked ? (i === q.ans ? "mint" : i === choice ? "rose" : "") : ""}"><span class="tile">${"ABCD"[i]}</span><span class="wrap">${esc(o)}</span></button>`).join("")}
+${marked ? `<div role="status" class="pad"><b>${choice === q.ans ? "Correct" : "Correct answer · " + esc(q.opts[q.ans])}</b><p>${esc(q.why)}</p></div>${btn("next", pos === items.length - 1 ? "See results" : "Next question", "arrow", "primary")}` : `<button data-do="check" class="primary" ${choice === null ? "disabled" : ""}>Check answer</button>`}</section>`;
+      }
+      function checkAnswer() {
+        if (!quiz || quiz.marked || quiz.choice === null) return;
+        quiz.marked = true;
+        const q = quiz.items[quiz.pos];
+        if (quiz.choice !== q.ans) quiz.wrong.push(q);
+        if (quiz.pos === quiz.items.length - 1) {
+          const count = quiz.items.length;
+          db.history.unshift({
+            id: id(),
+            date: today(),
+            s: quiz.s || "Mixed quiz",
+            score: count - quiz.wrong.length,
+            count,
+          });
+          save();
+        } else render();
+        $('[data-do="next"]').focus();
+      }
+
+      // Dialog helpers and editors.
+      function show(title, html, submit) {
+        modal.innerHTML =
+          heading(title, ib("close", "Close", "close")).replace("<h2>", '<h2 id="dialogTitle">') + html;
+        const form = modal.querySelector("form");
+        if (form)
+          form.onsubmit = (e) => {
+            e.preventDefault();
+            const values = Object.fromEntries(new FormData(form));
+            for (const k of Object.keys(values)) values[k] = values[k].trim();
+            if (Object.values(values).some((v) => !v)) return error("Enter a value in each field.");
+            submit(values);
+          };
+        if (!modal.open) modal.showModal();
+      }
+      function error(message) {
+        $("#formError").textContent = message;
+      }
+      function confirmAction(title, message, label, fn) {
+        show(
+          title,
+          `<div class="stack"><p>${esc(message)}</p><div class="foot">${btn("close", "Cancel")}<button id="confirm" class="danger">${esc(label)}</button></div></div>`,
+        );
+        $("#confirm").onclick = () => {
+          modal.close();
+          fn();
+        };
+      }
+      const field = (label, k, v = "", attrs = "maxlength=120") =>
+        `<label>${label}<input required name="${k}" value="${esc(v)}" ${attrs}></label>`;
+      const area = (label, k, v = "", max = 30000) =>
+        `<label>${label}<textarea required name="${k}" maxlength="${max}" rows="${max === 500 ? 3 : 8}">${esc(v)}</textarea></label>`;
+      const numeric = (label, k, v, min, max) =>
+        field(label, k, v, `type="number" min="${min}" max="${max}" step="1"`);
+      const select = (label, k, v, opts) =>
+        `<label>${label}<select name="${k}">${opts.map((o, i) => `<option value="${i}" ${v === i ? "selected" : ""}>${esc(o)}</option>`).join("")}</select></label>`;
+      const subjectField = (s) =>
+        field(
+          "Subject",
+          "s",
+          s || "",
+          'list="subjects" maxlength="60" placeholder="Choose or type a subject"',
+        ) +
+        `<datalist id="subjects">${subjects()
+          .map((s) => `<option value="${esc(s)}"></option>`)
+          .join("")}</datalist>`;
+      function edit(type, ref = "", prefill = {}) {
+        document.body.classList.remove("open");
+        const [collection, noun] = {
+          task: ["tasks", "assignment"],
+          note: ["notes", "note"],
+          session: ["sessions", "session"],
+          attend: ["attendance", "subject"],
+          log: ["logs", "study time"],
+          question: ["questions", "question"],
+          profile: ["", "profile"],
+        }[type];
+        const current = collection ? db[collection].find((r) => r.id === ref) : db;
+        const source = current || [...notes, ...bank].find((r) => r.id === ref) || prefill;
+        const r = source;
+        let inputs = type === "profile" ? "" : subjectField(r.s);
+        if (type === "profile")
+          inputs =
+            field("Display name", "name", db.name, "maxlength=40") +
+            field("Course or class", "course", db.course, "maxlength=60") +
+            numeric("Weekly study goal (hours)", "goal", db.goal, 1, 168);
+        if (type === "task")
+          inputs +=
+            field("Assignment title", "title", r.title) +
+            field("Due date", "due", r.due || today(), 'type="date" min="1900-01-01" max="9999-12-31"');
+        if (type === "session")
+          inputs +=
+            field("Session title", "title", r.title) +
+            select("Repeats every", "day", r.day ?? dayNumber(selected), days) +
+            `<div class="two fields">${field("Start time", "time", r.time || "09:00", 'type="time"')}${numeric("Minutes", "minutes", r.minutes || 60, 1, 720)}</div>`;
+        if (type === "note")
+          inputs +=
+            field("Topic", "title", r.title) +
+            area("Notes", "body", r.body) +
+            "<small>For revision cards, write one term and its definition per line, separated by a colon.</small>";
+        if (type === "attend")
+          inputs += `<div class="two fields">${numeric("Classes attended", "present", r.present ?? 0, 0, 9999)}${numeric("Classes held", "count", r.count ?? 1, 1, 9999)}</div>`;
+        if (type === "log")
+          inputs +=
+            field("Study date", "date", r.date || today(), `type="date" min="1900-01-01" max="${today()}"`) +
+            numeric("Minutes studied", "minutes", r.minutes || 30, 1, 1440);
+        if (type === "question")
+          inputs +=
+            field("Question", "title", r.title) +
+            ["A", "B", "C", "D"]
+              .map((o, i) => field("Option " + o, "opt" + i, r.opts?.[i], "maxlength=160"))
+              .join("") +
+            select("Correct option", "ans", r.ans ?? 0, ["A", "B", "C", "D"]) +
+            area("Explanation", "why", r.why, 500);
+        const title = (current ? "Edit " : source.id ? "Copy " : "Add ") + noun;
+        show(
+          title,
+          `<form class="stack">${inputs}<p class="err" role="alert" id="formError"></p><div class="foot">${current && collection ? btn("remove", "Delete", "trash", "link") + '<span class="grow"></span>' : ""}${btn("close", "Cancel")}<button class="primary" type="submit">Save</button></div></form>`,
+          (v) => {
+            if (type === "profile") {
+              db.name = v.name;
+              db.course = v.course;
+              db.goal = +v.goal;
+              save("Profile updated");
+              return;
+            }
+            const row = { id: current?.id || id(), ...v };
+            for (const k of ["day", "minutes", "count", "present", "ans"])
+              if (k in row) row[k] = Number(row[k]);
+            if (type === "task") row.done = current?.done || false;
+            if (type === "attend") {
+              if (row.present > row.count)
+                return error("Attendance cannot exceed the number of classes held.");
+              if (db.attendance.some((a) => a.id !== row.id && a.s.toLowerCase() === row.s.toLowerCase()))
+                return error("This subject already has a record. Edit its totals instead.");
+            }
+            if (type === "question") {
+              row.opts = [0, 1, 2, 3].map((i) => row["opt" + i]);
+              if (new Set(row.opts).size !== 4) return error("Enter four different options.");
+              for (let i = 0; i < 4; i++) delete row["opt" + i];
+            }
+            if (current) db[collection][db[collection].indexOf(current)] = row;
+            else db[collection].unshift(row);
+            if (type === "task" && !current) filter = "Open";
+            if (type === "note") query = "";
+            if (type === "session") selected = shift(row.day, monday(selected));
+            save("Saved");
+          },
+        );
+        const remove = modal.querySelector('[data-do="remove"]');
+        if (remove)
+          remove.onclick = () =>
+            confirmAction(
+              "Delete " + noun + "?",
+              (r.title || r.s) + " will be removed from this workspace.",
+              "Delete",
+              () => {
+                db[collection] = db[collection].filter((x) => x.id !== ref);
+                save("Deleted");
+              },
+            );
+      }
+      function readNote(ref) {
+        const r = allNotes().find((x) => x.id === ref);
+        show(
+          r.title,
+          `<div class="stack"><div class="row">${tile(r.s)}<b class="wrap">${esc(r.s)}</b></div><div class="notePreview">${esc(r.body)}</div>${btn("summary", "Quick summary", "spark", "btn", ref)}<div class="actions">${btn("note", notes.includes(r) ? "Edit a copy" : "Edit", "edit", "btn", ref)}${btn("download", "Text", "down", "btn", ref)}${btn("print", "Print / PDF")}${btn("revise", "Study cards", "", "primary", ref)}</div></div>`,
+        );
+      }
+      function download(name, data, type) {
+        const url = URL.createObjectURL(new Blob([data], { type }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = name;
+        document.body.append(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 15000);
+      }
+      // A handout contains only selected course content, never the workspace profile or activity.
+      const packTypes = ["notes", "questions"];
+      function lessonPart(kind, row) {
+        const { s, title, body, opts, ans, why } = row;
+        return kind === "notes" ? { s, title, body } : { s, title, opts, ans, why };
+      }
+      function makePack() {
+        const entries = packTypes.flatMap((k) => db[k].map((r) => ({ k, r })));
+        if (!entries.length) {
+          show(
+            "Create study pack",
+            "<p>Add a personal note or a teacher question first. Built-in study material is already on every device.</p>",
+          );
+          return;
+        }
+        show(
+          "Create study pack",
+          `<div class="stack"><p>Choose what to share. Selected notes include the full text, and questions include answers and explanations. Review them before sharing.</p>
+ <div>${entries.map(({ k, r }, i) => `<label class="item wrap"><input type="checkbox" value="${i}"><span class="wrap">${esc(r.title)}<small>${k === "notes" ? "Note" : "Question"} · ${esc(r.s)}</small></span></label>`).join("")}</div>
+ <p class="err" id="formError" role="alert"></p><button class="primary" id="savePack">Download selected</button></div>`,
+        );
+        $("#savePack").onclick = () => {
+          const chosen = [...modal.querySelectorAll("input:checked")];
+          if (!chosen.length) return error("Select at least one note or question.");
+          const pack = { type: "edupulse-study-1", notes: [], questions: [] };
+          for (const el of chosen) {
+            const { k, r } = entries[+el.value];
+            pack[k].push(lessonPart(k, r));
+          }
+          download("EduPulse-study-" + today() + ".json", JSON.stringify(pack), "application/json");
+          modal.close();
+        };
+      }
+      $("#packFile").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = "";
+        try {
+          if (file.size > 10000000) throw Error();
+          const pack = JSON.parse(await file.text());
+          if (pack?.type !== "edupulse-study-1") throw Error();
+          const next = { ...db };
+          let count = 0;
+          for (const k of packTypes) {
+            if (!Array.isArray(pack[k])) throw Error();
+            const seen = new Set(db[k].map((r) => JSON.stringify(lessonPart(k, r))));
+            const additions = [];
+            for (const raw of pack[k]) {
+              const part = lessonPart(k, raw),
+                sig = JSON.stringify(part);
+              if (seen.has(sig)) continue;
+              seen.add(sig);
+              additions.push({ ...part, id: id() });
+            }
+            count += additions.length;
+            next[k] = additions.concat(db[k]);
+          }
+          if (!validate(next)) throw Error();
+          if (!count) return notify("No new study materials found.");
+          show(
+            "Import study pack?",
+            `<div class="stack"><p>Add ${next.notes.length - db.notes.length} notes and ${next.questions.length - db.questions.length} practice questions? Existing work stays in place.</p><div class="foot">${btn("close", "Cancel")}<button id="addPack" class="primary">Add to workspace</button></div></div>`,
+          );
+          $("#addPack").onclick = () => {
+            db = next;
+            query = "";
+            save("Study pack added");
+          };
+        } catch {
+          notify("Invalid study pack or file over 10 MB. No changes made.");
+        }
+      };
+
+      function reset(data) {
+        db = data;
+        asDraft = "";
+        quiz = null;
+        deck = null;
+        teacher = false;
+        tab = "home";
+        selected = today();
+        filter = "Open";
+        query = "";
+        save("Workspace updated");
+        scrollTo(0, 0);
+      }
+      $("#importFile").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        e.target.value = "";
+        try {
+          if (file.size > 10000000) throw Error();
+          const value = JSON.parse(await file.text());
+          if (!validate(value)) throw Error();
+          confirmAction(
+            "Replace this workspace?",
+            `Import ${value.name}’s backup with ${value.tasks.length} assignments and ${value.notes.length} personal notes? Existing workspace data will be replaced.`,
+            "Import backup",
+            () => reset(value),
+          );
+        } catch {
+          notify("Invalid backup or file over 10 MB. No changes made.");
+        }
+      };
+      document.addEventListener("input", (e) => {
+        if (e.target.id === "source") asDraft = e.target.value;
+        if (e.target.id === "search") {
+          query = e.target.value;
+          $("#results").innerHTML = noteList();
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.open && document.body.classList.contains("open")) {
+          document.body.classList.remove("open");
+          $("#mobile [data-do=menu]").focus();
+        }
+      });
+      document.addEventListener("click", (e) => {
+        const el = e.target.closest("button[data-do]");
+        if (!el || el.disabled) return;
+        const { do: cmd, id: ref } = el.dataset;
+        if (["task", "note", "session", "attend", "log", "question", "profile"].includes(cmd)) {
+          edit(cmd, ref);
+          return;
+        }
+        switch (cmd) {
+          case "close":
+            modal.close();
+            break;
+          case "go":
+            go(ref);
+            break;
+          case "menu":
+            document.body.classList.toggle("open");
+            if (document.body.classList.contains("open")) $("nav button").focus();
+            break;
+          case "theme": {
+            const dark = document.documentElement.classList.toggle("dark");
+            try {
+              localStorage.setItem("edupulse.theme", dark ? "dark" : "light");
+            } catch {}
+            render();
+            break;
+          }
+          case "teacher":
+          case "student":
+            teacher = cmd === "teacher";
+            go("home");
+            break;
+          case "date":
+            selected = ref;
+            render();
+            break;
+          case "filter":
+            filter = ref;
+            render();
+            break;
+          case "done": {
+            const task = db.tasks.find((t) => t.id === ref);
+            task.done = !task.done;
+            save(task.done ? "Completed · find it under Completed" : "Assignment reopened");
+            break;
+          }
+          case "fromSlot": {
+            const r = db.sessions.find((r) => r.id === ref);
+            edit("log", "", { s: r.s, minutes: r.minutes, date: selected > today() ? today() : selected });
+            break;
+          }
+          case "read":
+            readNote(ref);
+            break;
+          case "summary":
+            summarise(ref);
+            break;
+          case "print":
+            window.print();
+            break;
+          case "download": {
+            const r = allNotes().find((n) => n.id === ref);
+            download(
+              "EduPulse-" + r.title.replace(/[^\p{L}\p{N} -]/gu, "").slice(0, 60) + ".txt",
+              r.s + "\n" + r.title + "\n\n" + r.body,
+              "text/plain;charset=utf-8",
+            );
+            break;
+          }
+          case "revise": {
+            const r = allNotes().find((n) => n.id === ref);
+            if (!beginDeck(r.body, r.title)) {
+              modal.close();
+              notify("Write a term and definition, or at least three words per line.");
+            }
+            break;
+          }
+          case "generate":
+            if (!beginDeck($("#source").value, "Revision cards"))
+              $("#cardErr").textContent = "Enter a term and definition, or at least three words per line.";
+            break;
+          case "flip":
+            deck.back = !deck.back;
+            render();
+            $(".flip").focus();
+            break;
+          case "prevCard":
+            deck.pos = Math.max(0, deck.pos - 1);
+            deck.back = false;
+            render();
+            break;
+          case "nextCard":
+            if (++deck.pos < deck.pairs.length) {
+              deck.back = false;
+              render();
+              break;
+            }
+          case "endCards":
+            deck = null;
+            render();
+            break;
+          case "quick":
+            if (quiz) go("quiz");
+            else startQuiz("");
+            break;
+          case "subjectQuiz":
+            startQuiz(ref);
+            break;
+          case "choose":
+            quiz.choice = Number(ref);
+            render();
+            $(`[data-do="choose"][data-id="${ref}"]`).focus({ preventScroll: true });
+            break;
+          case "check":
+            checkAnswer();
+            break;
+          case "next":
+            if (quiz.pos === quiz.items.length - 1) quiz.finished = true;
+            else {
+              quiz.pos++;
+              quiz.choice = null;
+              quiz.marked = false;
+            }
+            render();
+            scrollTo(0, 0);
+            break;
+          case "retry":
+            startQuiz(quiz.s, quiz.wrong);
+            break;
+          case "quit":
+            if (quiz.finished || (quiz.marked && quiz.pos === quiz.items.length - 1)) {
+              quiz = null;
+              render();
+            } else
+              confirmAction("Leave quiz?", "This unfinished attempt will be discarded.", "Leave", () => {
+                quiz = null;
+                render();
+              });
+            break;
+          case "export":
+            download("EduPulse-" + today() + ".json", JSON.stringify(db), "application/json");
+            break;
+          case "makePack":
+            makePack();
+            break;
+          case "addPack":
+            $("#packFile").click();
+            break;
+          case "import":
+            $("#importFile").click();
+            break;
+          case "clear":
+          case "demo":
+            confirmAction(
+              "Replace workspace?",
+              "All personal records, profile settings and in-progress work will be replaced. Export a backup first if you want to keep them.",
+              cmd === "clear" ? "Start fresh" : "Load demo",
+              () => reset(cmd === "clear" ? blank() : demo()),
+            );
+            break;
+        }
+      });
+      let currentDay = today();
+      document.addEventListener("visibilitychange", () => {
+        if (
+          !document.hidden &&
+          currentDay !== today() &&
+          !modal.open &&
+          ["home", "task", "calendar", "chart"].includes(tab)
+        ) {
+          currentDay = today();
+          selected = today();
+          render();
+        }
+      });
+      render();
+    </script>
+  </body>
+</html>
